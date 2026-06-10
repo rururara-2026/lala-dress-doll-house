@@ -1,0 +1,1362 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LALA服裝娃娃屋 v2</title>
+
+  <style>
+    :root{
+      --bg1:#fbf1e5;
+      --bg2:#ead8c0;
+      --paper:#fffaf2;
+      --paper2:#fffdf8;
+      --ink:#2e2621;
+      --sub:#6d6259;
+      --gold:#c9a35d;
+      --gold2:#ead2a0;
+      --red:#b44747;
+      --red2:#8f2e2e;
+      --blue:#4f687a;
+      --green:#66775c;
+      --line:#eadfce;
+      --shadow:0 22px 58px rgba(72,52,34,.13);
+      --dark:#171310;
+    }
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",Arial,sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 14% 8%, rgba(201,163,93,.20), transparent 18%),
+        radial-gradient(circle at 88% 18%, rgba(180,71,71,.14), transparent 18%),
+        radial-gradient(circle at 78% 84%, rgba(102,119,92,.12), transparent 20%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.17;
+      background-image:
+        linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px);
+      background-size:36px 36px;
+      mask-image:linear-gradient(to bottom, rgba(0,0,0,.9), rgba(0,0,0,.28));
+    }
+
+    .decor{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .wave{
+      position:absolute;
+      right:-180px;
+      bottom:-180px;
+      width:560px;
+      height:560px;
+      border-radius:50%;
+      opacity:.24;
+      background:repeating-radial-gradient(circle, transparent 0 20px, rgba(150,110,65,.24) 21px 22px);
+    }
+
+    .fish{
+      position:absolute;
+      width:120px;
+      height:78px;
+      opacity:.15;
+      filter:blur(.15px);
+    }
+
+    .fish .body{
+      position:absolute;
+      left:20px;
+      top:18px;
+      width:62px;
+      height:38px;
+      background:linear-gradient(135deg, rgba(180,71,71,.86), rgba(201,163,93,.55));
+      border-radius:55% 45% 48% 52% / 48% 43% 57% 52%;
+    }
+
+    .fish .tail{
+      position:absolute;
+      right:18px;
+      top:23px;
+      width:30px;
+      height:28px;
+      background:linear-gradient(135deg, rgba(180,71,71,.72), rgba(201,163,93,.44));
+      clip-path:polygon(0 50%, 100% 0, 100% 100%);
+    }
+
+    .fish .fin{
+      position:absolute;
+      left:44px;
+      top:10px;
+      width:18px;
+      height:16px;
+      background:rgba(180,71,71,.45);
+      clip-path:ellipse(50% 42% at 50% 50%);
+      transform:rotate(-18deg);
+    }
+
+    .f1{left:20px;bottom:32px;transform:rotate(-8deg);}
+    .f2{right:36px;top:120px;transform:scale(.88) rotate(10deg);}
+    .f3{right:150px;bottom:150px;transform:scale(.62) rotate(-13deg);opacity:.10;}
+
+    .windbell{
+      position:absolute;
+      right:38px;
+      top:18px;
+      width:100px;
+      height:260px;
+      opacity:.74;
+    }
+
+    .windbell .string{
+      position:absolute;
+      left:48px;
+      top:0;
+      width:2px;
+      height:86px;
+      background:linear-gradient(to bottom, #cfb77e, #efddb2);
+    }
+
+    .windbell .ring{
+      position:absolute;
+      left:34px;
+      top:80px;
+      width:30px;
+      height:30px;
+      border:2px solid rgba(201,163,93,.86);
+      border-radius:50%;
+      background:rgba(255,255,255,.36);
+    }
+
+    .windbell .glass{
+      position:absolute;
+      left:22px;
+      top:92px;
+      width:54px;
+      height:64px;
+      border-radius:0 0 28px 28px / 0 0 34px 34px;
+      background:linear-gradient(180deg, rgba(255,255,255,.85), rgba(220,236,240,.45));
+      border:2px solid rgba(255,255,255,.72);
+      box-shadow:0 10px 20px rgba(80,110,130,.12) inset;
+    }
+
+    .windbell .paper{
+      position:absolute;
+      left:32px;
+      top:154px;
+      width:34px;
+      height:78px;
+      background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(248,241,230,.9));
+      border:1px solid rgba(201,163,93,.35);
+      box-shadow:0 8px 16px rgba(60,50,40,.08);
+    }
+
+    .windbell .paper::before{
+      content:"LALA";
+      position:absolute;
+      writing-mode:vertical-rl;
+      top:8px;
+      left:8px;
+      color:var(--red);
+      letter-spacing:3px;
+      font-size:12px;
+      font-weight:900;
+    }
+
+    .container{
+      width:min(1360px, calc(100% - 28px));
+      margin:0 auto;
+      padding:28px 0 42px;
+      position:relative;
+      z-index:1;
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      border-radius:34px;
+      background:linear-gradient(135deg, rgba(255,253,248,.94), rgba(255,250,244,.78));
+      border:1px solid rgba(255,255,255,.82);
+      box-shadow:var(--shadow);
+      padding:34px 34px 28px;
+      margin-bottom:24px;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      right:-40px;
+      bottom:-50px;
+      width:260px;
+      height:260px;
+      border-radius:50%;
+      background:repeating-radial-gradient(circle, transparent 0 18px, rgba(201,163,93,.11) 19px 20px);
+      opacity:.72;
+    }
+
+    .eyebrow{
+      font-size:13px;
+      color:var(--gold);
+      letter-spacing:4px;
+      font-weight:900;
+      margin-bottom:10px;
+    }
+
+    .title{
+      font-size:42px;
+      font-weight:950;
+      letter-spacing:1px;
+      margin-bottom:10px;
+      color:var(--ink);
+    }
+
+    .title span{
+      color:var(--red);
+    }
+
+    .desc{
+      max-width:940px;
+      color:var(--sub);
+      line-height:1.9;
+      font-size:15px;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns: 430px 1fr;
+      gap:24px;
+    }
+
+    .panel{
+      background:linear-gradient(180deg, rgba(255,253,248,.93), rgba(250,244,235,.84));
+      border:1px solid rgba(255,255,255,.78);
+      border-radius:30px;
+      box-shadow:var(--shadow);
+      padding:24px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .panel::before{
+      content:"";
+      position:absolute;
+      inset:12px;
+      border:1px solid rgba(201,163,93,.16);
+      border-radius:22px;
+      pointer-events:none;
+    }
+
+    h2{
+      font-size:22px;
+      color:var(--blue);
+      margin-bottom:18px;
+      position:relative;
+      z-index:1;
+    }
+
+    .section{
+      margin-bottom:18px;
+      position:relative;
+      z-index:1;
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    label{
+      display:block;
+      font-size:13px;
+      color:var(--sub);
+      font-weight:800;
+      margin-bottom:8px;
+      letter-spacing:.5px;
+    }
+
+    input, textarea, select{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.84);
+      border-radius:16px;
+      padding:12px 13px;
+      font-size:14px;
+      color:var(--ink);
+      outline:none;
+      transition:.2s;
+    }
+
+    input:focus, textarea:focus, select:focus{
+      border-color:rgba(201,163,93,.82);
+      box-shadow:0 0 0 4px rgba(201,163,93,.13);
+      background:#fff;
+    }
+
+    textarea{
+      min-height:92px;
+      resize:vertical;
+      line-height:1.8;
+    }
+
+    .tabs,.type-tabs{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .tab,.type-tab{
+      border:none;
+      border-radius:999px;
+      padding:9px 14px;
+      background:#f4ede3;
+      color:#53483f;
+      cursor:pointer;
+      font-weight:800;
+      transition:.2s;
+    }
+
+    .tab:hover,.type-tab:hover{
+      transform:translateY(-1px);
+    }
+
+    .tab.active,.type-tab.active{
+      background:linear-gradient(135deg, var(--red), var(--red2));
+      color:#fff;
+      box-shadow:0 10px 18px rgba(180,71,71,.22);
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:14px;
+      position:relative;
+      z-index:1;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      transition:.2s;
+      font-weight:900;
+      letter-spacing:.3px;
+    }
+
+    button:hover{
+      transform:translateY(-2px);
+    }
+
+    .btn-main{
+      padding:13px 16px;
+      border-radius:15px;
+      color:#fff;
+      background:linear-gradient(135deg, var(--red), var(--red2));
+      box-shadow:0 12px 24px rgba(180,71,71,.22);
+    }
+
+    .btn-sub{
+      padding:13px 16px;
+      border-radius:15px;
+      color:#fff;
+      background:linear-gradient(135deg, var(--blue), #647d92);
+      box-shadow:0 12px 24px rgba(79,104,122,.18);
+    }
+
+    .btn-green{
+      padding:13px 16px;
+      border-radius:15px;
+      color:#fff;
+      background:linear-gradient(135deg, var(--green), #7d8f73);
+      box-shadow:0 12px 24px rgba(102,119,92,.18);
+    }
+
+    .btn-soft{
+      padding:13px 16px;
+      border-radius:15px;
+      color:var(--ink);
+      background:linear-gradient(135deg, #fbf7ef, #f1e7d8);
+      border:1px solid rgba(201,163,93,.22);
+    }
+
+    .small-note{
+      color:#8a7f76;
+      font-size:12px;
+      line-height:1.75;
+      margin-top:8px;
+    }
+
+    .lock-row{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      color:var(--sub);
+      font-size:13px;
+      font-weight:800;
+      padding:12px 13px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.62);
+    }
+
+    .lock-row input{
+      width:auto;
+      box-shadow:none;
+    }
+
+    .divider{
+      height:1px;
+      background:linear-gradient(90deg, transparent, rgba(201,163,93,.45), transparent);
+      margin:18px 0;
+      position:relative;
+      z-index:1;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:10px;
+      margin-bottom:16px;
+      position:relative;
+      z-index:1;
+    }
+
+    .stat-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.78), rgba(247,241,232,.73));
+      border:1px solid rgba(230,220,206,.95);
+      border-radius:18px;
+      padding:13px;
+      min-height:84px;
+      box-shadow:0 10px 22px rgba(60,52,42,.06);
+    }
+
+    .stat-card .k{
+      font-size:11px;
+      color:var(--gold);
+      font-weight:950;
+      letter-spacing:2px;
+      margin-bottom:7px;
+    }
+
+    .stat-card .v{
+      font-size:14px;
+      color:var(--ink);
+      line-height:1.65;
+      font-weight:800;
+      word-break:break-word;
+    }
+
+    .result-list{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+      margin-bottom:16px;
+      position:relative;
+      z-index:1;
+    }
+
+    .type-box{
+      background:linear-gradient(180deg, rgba(255,255,255,.73), rgba(248,243,235,.73));
+      border:1px solid rgba(230,220,206,.96);
+      border-radius:20px;
+      padding:15px;
+      min-height:160px;
+    }
+
+    .type-box h3{
+      font-size:12px;
+      color:var(--gold);
+      letter-spacing:2px;
+      margin-bottom:10px;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .chip{
+      background:#f6efe6;
+      color:#5d5148;
+      border:1px solid rgba(201,163,93,.18);
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .chip.locked{
+      background:#f7e7e7;
+      border-color:rgba(180,71,71,.22);
+      color:#8f2e2e;
+      font-weight:900;
+    }
+
+    .prompt-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-bottom:16px;
+      position:relative;
+      z-index:1;
+    }
+
+    .prompt-box{
+      min-height:380px;
+      border-radius:24px;
+      padding:20px;
+      background:
+        radial-gradient(circle at top right, rgba(201,163,93,.10), transparent 26%),
+        linear-gradient(180deg, #211c18, #151311);
+      color:#f8f3ea;
+      white-space:pre-wrap;
+      line-height:1.9;
+      font-size:14px;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+    }
+
+    .prompt-box h3{
+      color:var(--gold2);
+      margin-bottom:10px;
+      letter-spacing:1px;
+      font-size:14px;
+    }
+
+    .favorite-list{
+      display:grid;
+      gap:10px;
+      max-height:300px;
+      overflow:auto;
+      padding-right:4px;
+      position:relative;
+      z-index:1;
+    }
+
+    .favorite-item{
+      background:rgba(255,255,255,.70);
+      border:1px solid rgba(230,220,206,.96);
+      border-radius:16px;
+      padding:12px;
+    }
+
+    .favorite-item .fav-title{
+      font-size:13px;
+      font-weight:900;
+      color:var(--red);
+      margin-bottom:6px;
+    }
+
+    .favorite-item .fav-text{
+      font-size:12px;
+      color:var(--sub);
+      line-height:1.6;
+      max-height:58px;
+      overflow:hidden;
+    }
+
+    .note{
+      padding:16px 18px;
+      border-radius:18px;
+      background:linear-gradient(135deg, rgba(255,255,255,.72), rgba(248,241,231,.76));
+      border:1px solid rgba(230,220,206,.92);
+      color:var(--sub);
+      line-height:1.85;
+      font-size:14px;
+      position:relative;
+      z-index:1;
+    }
+
+    @media (max-width: 1150px){
+      .layout{
+        grid-template-columns:1fr;
+      }
+
+      .stats{
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 860px){
+      .prompt-grid,
+      .result-list{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 720px){
+      .container{
+        width:min(100% - 16px, 1360px);
+      }
+
+      .hero{
+        padding:24px 20px;
+      }
+
+      .title{
+        font-size:30px;
+      }
+
+      .grid-2,
+      .stats{
+        grid-template-columns:1fr;
+      }
+
+      .windbell{
+        display:none;
+      }
+
+      .type-box{
+        min-height:auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="decor">
+    <div class="wave"></div>
+    <div class="fish f1"><div class="body"></div><div class="tail"></div><div class="fin"></div></div>
+    <div class="fish f2"><div class="body"></div><div class="tail"></div><div class="fin"></div></div>
+    <div class="fish f3"><div class="body"></div><div class="tail"></div><div class="fin"></div></div>
+    <div class="windbell">
+      <div class="string"></div>
+      <div class="ring"></div>
+      <div class="glass"></div>
+      <div class="paper"></div>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">LALA DRESS DOLL HOUSE V2</div>
+      <div class="title">LALA<span>服裝娃娃屋</span></div>
+      <p class="desc">
+        本地詞庫搜尋器加強版。支援全風格分類、關鍵字搜尋、類型篩選、鎖定服裝、收藏提示詞、匯出 TXT、
+        中英雙欄提示詞，以及 Google / Google 圖片 / Pinterest 外部靈感搜尋。
+      </p>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>搜尋與人設</h2>
+
+        <div class="section grid-2">
+          <div>
+            <label>角色類型</label>
+            <input id="characterType" value="一位原創女性角色">
+          </div>
+          <div>
+            <label>生成模式</label>
+            <select id="generateMode">
+              <option value="search">依搜尋結果生成</option>
+              <option value="category">依目前分類隨機</option>
+              <option value="all">全詞庫隨機</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section">
+          <label>外貌描述</label>
+          <textarea id="appearance">精緻五官，柔和眼神，膚色白皙，氣質鮮明，自然表情，角色比例自然</textarea>
+        </div>
+
+        <div class="section">
+          <label>髮型 / 髮色</label>
+          <input id="hair" value="長髮，髮絲柔順，帶自然光澤">
+        </div>
+
+        <div class="section">
+          <label>補充設定</label>
+          <textarea id="extra" placeholder="例如：金魚、神社、旗袍、雨天、黑色、Y2K、花瓣、月光、偶像舞台、茶屋、雪景……"></textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+          <label>風格分類</label>
+          <div class="tabs" id="categoryTabs"></div>
+        </div>
+
+        <div class="section">
+          <label>搜尋類型</label>
+          <div class="type-tabs" id="typeTabs"></div>
+        </div>
+
+        <div class="section">
+          <label>關鍵字搜尋</label>
+          <input id="keyword" placeholder="輸入關鍵字，例如：旗袍 雨天 金魚 高級 神社 黑色">
+          <div class="small-note">可輸入多個關鍵字，用空白分開。會搜尋分類、標籤與詞庫文字內容。</div>
+        </div>
+
+        <div class="section">
+          <div class="lock-row">
+            <input type="checkbox" id="lockOutfit">
+            <span>鎖定目前服裝，只隨機配件 / 背景 / 畫風 / 姿勢 / 光影</span>
+          </div>
+          <div class="small-note" id="lockedOutfitText">目前未鎖定服裝。</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-main" onclick="searchLibrary()">搜尋詞庫</button>
+          <button class="btn-sub" onclick="generatePrompt()">生成提示詞</button>
+          <button class="btn-green" onclick="randomPrompt()">快速隨機</button>
+          <button class="btn-soft" onclick="resetSearch()">重設</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+          <label>外部靈感</label>
+          <div class="actions">
+            <button class="btn-main" onclick="openSearch('google')">Google</button>
+            <button class="btn-sub" onclick="openSearch('images')">Google 圖片</button>
+            <button class="btn-soft" onclick="openSearch('pinterest')">Pinterest</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>搜尋結果與提示詞</h2>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="k">CATEGORY</div>
+            <div class="v" id="showCategory">全部</div>
+          </div>
+          <div class="stat-card">
+            <div class="k">TYPE</div>
+            <div class="v" id="showType">全部</div>
+          </div>
+          <div class="stat-card">
+            <div class="k">KEYWORD</div>
+            <div class="v" id="showKeyword">未輸入</div>
+          </div>
+          <div class="stat-card">
+            <div class="k">MATCHES</div>
+            <div class="v" id="showCount">0 筆</div>
+          </div>
+          <div class="stat-card">
+            <div class="k">MODE</div>
+            <div class="v" id="showMode">待產生</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-main" onclick="copyPrompt()">複製完整提示詞</button>
+          <button class="btn-sub" onclick="copyZh()">複製中文</button>
+          <button class="btn-green" onclick="copyEn()">複製英文</button>
+          <button class="btn-soft" onclick="favoritePrompt()">收藏</button>
+          <button class="btn-soft" onclick="exportTxt()">匯出 TXT</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="result-list">
+          <div class="type-box">
+            <h3>OUTFIT</h3>
+            <div class="chips" id="outfitResults"></div>
+          </div>
+          <div class="type-box">
+            <h3>ACCESSORY</h3>
+            <div class="chips" id="accessoryResults"></div>
+          </div>
+          <div class="type-box">
+            <h3>BACKGROUND</h3>
+            <div class="chips" id="backgroundResults"></div>
+          </div>
+          <div class="type-box">
+            <h3>STYLE</h3>
+            <div class="chips" id="styleResults"></div>
+          </div>
+          <div class="type-box">
+            <h3>POSE</h3>
+            <div class="chips" id="poseResults"></div>
+          </div>
+          <div class="type-box">
+            <h3>MOOD</h3>
+            <div class="chips" id="moodResults"></div>
+          </div>
+        </div>
+
+        <div class="prompt-grid">
+          <div class="prompt-box" id="zhBox">
+            <h3>中文提示詞</h3>
+請先搜尋詞庫，或直接按「快速隨機」。
+          </div>
+          <div class="prompt-box" id="enBox">
+            <h3>English Prompt</h3>
+Search the local library first, or click Quick Random.
+          </div>
+        </div>
+
+        <div class="note">
+          <b>小技巧：</b>
+          想要穩定成圖，先搜尋關鍵字，例如「日式 金魚 高級」或「民國 旗袍 雨天」。
+          找到喜歡的服裝後勾選「鎖定目前服裝」，就可以只換背景與畫風。
+        </div>
+
+        <div class="divider"></div>
+
+        <h2>收藏提示詞</h2>
+        <div class="actions">
+          <button class="btn-soft" onclick="clearFavorites()">清空收藏</button>
+          <button class="btn-soft" onclick="exportFavorites()">匯出收藏 TXT</button>
+        </div>
+        <div class="favorite-list" id="favoriteList"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const categories = ["全部","東方古典","日式和風","韓系","現代時尚","幻想特殊"];
+    const typeFilters = [
+      {label:"全部", value:"all"},
+      {label:"服裝", value:"outfit"},
+      {label:"配件", value:"accessory"},
+      {label:"背景", value:"background"},
+      {label:"畫風", value:"style"},
+      {label:"姿勢", value:"pose"},
+      {label:"光影", value:"mood"}
+    ];
+
+    const library = [
+      {category:"東方古典", type:"outfit", tags:["古風","漢服","白色","仙氣","高級"], text:"月白色漢服長裙搭配淡金刺繡腰封，外披薄紗大袖衫，氣質清冷而高雅", en:"moon-white hanfu long dress with pale gold embroidered waist sash, sheer wide-sleeved outer robe, elegant and ethereal"},
+      {category:"東方古典", type:"outfit", tags:["民國","旗袍","復古","高級"], text:"墨綠色改良旗袍搭配珍珠扣與修身剪裁，東方感含蓄而精緻", en:"dark emerald modern qipao with pearl buttons and tailored silhouette, subtle refined oriental elegance"},
+      {category:"東方古典", type:"outfit", tags:["宮廷","華麗","紅色"], text:"酒紅色宮廷風長裙搭配金線刺繡與層疊裙擺，整體華麗端莊", en:"wine-red palace long gown with gold embroidery and layered skirt, luxurious and dignified"},
+      {category:"東方古典", type:"outfit", tags:["新中式","黑色","高級","現代"], text:"黑金新中式外套搭配素色長裙，線條俐落，帶有現代東方高級感", en:"black and gold modern Chinese-style jacket with plain long skirt, clean lines and modern oriental luxury"},
+      {category:"東方古典", type:"outfit", tags:["唐風","華麗","金色"], text:"唐風齊胸襦裙搭配金色披帛與花紋腰帶，華麗而柔美", en:"Tang-style high-waisted ruqun with golden shawl and patterned belt, ornate and graceful"},
+      {category:"東方古典", type:"outfit", tags:["宋制","清雅","淡色"], text:"淡青色宋制長裙搭配素白對襟上衣，清雅文靜", en:"pale cyan Song-style long skirt with plain white front-opening top, refined and quiet"},
+      {category:"東方古典", type:"accessory", tags:["古風","髮簪","金色"], text:"金色流蘇髮簪、玉石耳飾、細緻手鐲", en:"gold tassel hairpin, jade earrings, delicate bracelet"},
+      {category:"東方古典", type:"accessory", tags:["民國","珍珠","復古"], text:"珍珠耳環、復古手提包、細跟鞋", en:"pearl earrings, vintage handbag, slim heels"},
+      {category:"東方古典", type:"accessory", tags:["宮廷","華麗"], text:"寶石髮冠、金線披帛、刺繡手帕", en:"jeweled hair crown, gold-thread shawl, embroidered handkerchief"},
+      {category:"東方古典", type:"background", tags:["古風","庭院","竹林"], text:"古風庭院與竹影背景，石階與燈籠相映，氣氛清幽", en:"ancient Chinese courtyard with bamboo shadows, stone steps and lanterns, serene atmosphere"},
+      {category:"東方古典", type:"background", tags:["民國","老宅","窗景"], text:"民國老宅窗邊，木框窗與柔和天光，帶有復古歲月感", en:"Republic-era old house window, wooden frames and soft daylight, nostalgic vintage mood"},
+      {category:"東方古典", type:"background", tags:["宮廷","華麗"], text:"宮廷長廊與朱紅柱影，遠處燈火柔和，畫面端莊華麗", en:"palace corridor with vermilion pillars and soft distant lanterns, dignified and ornate"},
+      {category:"東方古典", type:"style", tags:["古風","插畫","唯美"], text:"唯美古風插畫風，服裝紋理細膩，色調優雅", en:"beautiful ancient Chinese illustration style, delicate fabric texture, elegant palette"},
+      {category:"東方古典", type:"pose", tags:["回眸","優雅"], text:"回眸站姿，裙擺自然垂落，姿態安靜優雅", en:"standing pose looking back, skirt falling naturally, quiet and elegant posture"},
+      {category:"東方古典", type:"mood", tags:["高級","柔光"], text:"柔和自然光，低飽和高級感，畫面安靜細膩", en:"soft natural light, low-saturation luxury mood, quiet and delicate composition"},
+
+      {category:"日式和風", type:"outfit", tags:["和服","金魚","高級","華麗"], text:"月白色和風長裙搭配淡金腰封與金魚刺繡，外披薄紗羽織，精緻典雅", en:"moon-white wafuku long dress with pale gold waist sash and goldfish embroidery, sheer haori, refined elegance"},
+      {category:"日式和風", type:"outfit", tags:["浴衣","祭典","夏日"], text:"藍白色浴衣搭配花紋腰帶，清爽柔美，帶有夏日祭典感", en:"blue and white yukata with patterned obi, fresh and graceful, summer festival mood"},
+      {category:"日式和風", type:"outfit", tags:["巫女","神社","白紅"], text:"巫女風白上衣搭配緋紅袴裙，氣質清冷而神聖", en:"miko-style white top with crimson hakama skirt, cool and sacred aura"},
+      {category:"日式和風", type:"outfit", tags:["茶屋","侘寂","高級"], text:"米白色交領上衣搭配霧灰長裙，像茶屋中的靜光，低調高級", en:"warm ivory crossed-collar top with mist-gray long skirt, quiet teahouse elegance"},
+      {category:"日式和風", type:"outfit", tags:["枯山水","極簡","旅館"], text:"淡茶色亞麻長裙搭配檜木色披肩，留白感強，像高級旅館造型", en:"pale tea linen long dress with hinoki-toned shawl, strong negative space, luxury ryokan styling"},
+      {category:"日式和風", type:"outfit", tags:["雪景","冬季","和風"], text:"雪白色和風大衣搭配針織長裙與絨面短靴，清冷高級", en:"snow-white Japanese-style coat with knitted long skirt and suede ankle boots, cool luxury mood"},
+      {category:"日式和風", type:"accessory", tags:["紙傘","和風","髮簪"], text:"和風髮簪、紙傘、木屐、金魚吊飾", en:"Japanese hairpin, paper umbrella, geta sandals, goldfish charm"},
+      {category:"日式和風", type:"accessory", tags:["風鈴","透明","夏日"], text:"透明風鈴吊飾、細金耳飾、柔霧披肩", en:"transparent wind chime charm, fine gold earrings, misty sheer shawl"},
+      {category:"日式和風", type:"accessory", tags:["茶屋","極簡"], text:"陶瓷茶杯、檜木手環、素色手拿包", en:"ceramic tea cup, hinoki wooden bracelet, plain clutch bag"},
+      {category:"日式和風", type:"background", tags:["神社","風鈴","金魚"], text:"夏日神社前石階，掛著透明風鈴，旁邊有金魚圖樣裝飾，空氣清亮", en:"summer shrine stone steps with transparent wind chimes and goldfish motifs, clear bright air"},
+      {category:"日式和風", type:"background", tags:["茶屋","庭院","高級"], text:"高級茶屋庭院，紙拉門與木造長廊相連，背景留白感強", en:"luxury teahouse garden with shoji doors and wooden corridor, strong negative space"},
+      {category:"日式和風", type:"background", tags:["枯山水","侘寂","旅館"], text:"枯山水庭院，白砂紋路如水波展開，石組安靜沉穩，氛圍極簡高級", en:"karesansui dry garden with white sand ripple patterns and calm stones, minimalist luxury atmosphere"},
+      {category:"日式和風", type:"background", tags:["祭典","煙火","夜晚"], text:"夜晚祭典街道與遠處煙火，燈光朦朧，人物主體清晰", en:"night festival street with distant fireworks, soft lantern bokeh, clear character focus"},
+      {category:"日式和風", type:"background", tags:["金魚","水面","月光"], text:"月夜日式庭院，池面反射微弱月光，金魚在水下若隱若現", en:"moonlit Japanese garden, pond reflecting faint moonlight, goldfish faintly visible underwater"},
+      {category:"日式和風", type:"style", tags:["和風","插畫","高級"], text:"高級和風插畫風，色彩克制，帶有和紙質感與細緻線條", en:"luxury Japanese illustration style, restrained colors, washi paper texture, delicate linework"},
+      {category:"日式和風", type:"style", tags:["日系","寫真"], text:"日系高級寫真風，光線柔和，人物與背景融合自然", en:"luxury Japanese portrait photography style, soft lighting, natural integration of character and background"},
+      {category:"日式和風", type:"pose", tags:["紙傘","優雅"], text:"手持紙傘站姿，髮絲與衣角微微飄動，姿態優雅", en:"standing pose holding a paper umbrella, hair and hem gently flowing, elegant posture"},
+      {category:"日式和風", type:"pose", tags:["半身","靜態"], text:"半身構圖，手輕扶髮簪，眼神平靜柔和", en:"half-body composition, hand gently touching hairpin, calm soft gaze"},
+      {category:"日式和風", type:"mood", tags:["月光","神秘"], text:"月光冷色調，安靜神秘，細膩陰影與高級留白感", en:"cool moonlight tone, quiet mystery, delicate shadows and luxury negative space"},
+      {category:"日式和風", type:"mood", tags:["祭典","華麗"], text:"暖金色祭典燈火感，朦朧又華麗，氛圍帶故事感", en:"warm golden festival lantern glow, hazy and ornate, story-rich atmosphere"},
+
+      {category:"韓系", type:"outfit", tags:["韓系","日常","奶油白"], text:"奶油白針織上衣搭配短裙與低跟鞋，韓系日常感柔和清新", en:"cream-white knit top with short skirt and low heels, soft fresh Korean daily style"},
+      {category:"韓系", type:"outfit", tags:["韓系","網美","高級"], text:"米杏色小香風短外套搭配修身短裙與珍珠飾品，精緻名媛感", en:"beige Chanel-inspired short jacket with fitted skirt and pearl accessories, refined socialite mood"},
+      {category:"韓系", type:"outfit", tags:["校園","韓系","青春"], text:"灰藍校園風外套搭配百褶裙與長襪，青春清爽", en:"gray-blue campus jacket with pleated skirt and long socks, youthful and fresh"},
+      {category:"韓系", type:"outfit", tags:["偶像","舞台","華麗"], text:"亮片短上衣搭配舞台短裙與長靴，整體帶有韓系偶像舞台感", en:"sequined crop top with stage mini skirt and long boots, Korean idol stage styling"},
+      {category:"韓系", type:"outfit", tags:["通勤","知性"], text:"燕麥色西裝外套搭配白色內搭與直筒長褲，乾淨知性", en:"oatmeal blazer with white inner top and straight trousers, clean intellectual style"},
+      {category:"韓系", type:"accessory", tags:["珍珠","小香風"], text:"珍珠耳環、金屬髮夾、迷你肩背包", en:"pearl earrings, metallic hair clip, mini shoulder bag"},
+      {category:"韓系", type:"accessory", tags:["偶像","舞台"], text:"耳麥、細鍊手環、亮面長靴", en:"headset mic, delicate chain bracelet, glossy long boots"},
+      {category:"韓系", type:"background", tags:["咖啡廳","韓系","日常"], text:"韓系咖啡廳窗邊，暖白桌椅與柔光背景，生活感自然", en:"Korean cafe window seat with warm white furniture and soft background light, natural lifestyle mood"},
+      {category:"韓系", type:"background", tags:["攝影棚","網美","寫真"], text:"乾淨韓系攝影棚背景，色調柔和，像時尚寫真棚拍", en:"clean Korean studio background, soft tones, fashion portrait shoot mood"},
+      {category:"韓系", type:"background", tags:["校園","青春"], text:"陽光灑落的校園走廊，青春感明亮自然", en:"sunlit campus corridor, bright natural youthful feeling"},
+      {category:"韓系", type:"style", tags:["韓系","寫真"], text:"韓系高級寫真風，皮膚質感細膩，光線柔和清透", en:"luxury Korean portrait style, delicate skin texture, soft clear lighting"},
+      {category:"韓系", type:"pose", tags:["半身","網美"], text:"半身特寫，手扶髮絲，眼神自然地看向鏡頭", en:"half-body close-up, hand touching hair, natural gaze toward camera"},
+      {category:"韓系", type:"mood", tags:["粉嫩","柔光"], text:"粉嫩柔光，甜美自然，整體有空氣感與生活感", en:"pinkish soft light, sweet and natural, airy lifestyle feeling"},
+
+      {category:"現代時尚", type:"outfit", tags:["街頭","黑色","酷"], text:"黑色短版皮外套搭配貼身背心與皮革短裙，線條俐落，酷帥街頭感", en:"black cropped leather jacket with fitted tank top and leather mini skirt, sharp cool street style"},
+      {category:"現代時尚", type:"outfit", tags:["Y2K","辣妹","彩色"], text:"低腰短裙搭配短版上衣與厚底鞋，整體帶 Y2K 甜酷辣妹感", en:"low-rise mini skirt with crop top and platform shoes, sweet-cool Y2K baddie vibe"},
+      {category:"現代時尚", type:"outfit", tags:["法式","高級","優雅"], text:"白襯衫搭配長裙與法式小香風外套，氣質高級而優雅", en:"white shirt with long skirt and French tweed jacket, elegant luxury mood"},
+      {category:"現代時尚", type:"outfit", tags:["職場","西裝","知性"], text:"深灰藍西裝外套搭配修身長裙與細跟鞋，知性俐落", en:"dark gray-blue blazer with fitted long skirt and slim heels, intellectual and polished"},
+      {category:"現代時尚", type:"outfit", tags:["晚宴","禮服","華麗"], text:"深紅絲絨晚禮服搭配細肩帶與高跟鞋，成熟華麗", en:"deep red velvet evening gown with thin straps and heels, mature and glamorous"},
+      {category:"現代時尚", type:"accessory", tags:["街頭","金屬"], text:"銀色耳飾、鎖鏈腰帶、黑色長靴", en:"silver earrings, chain belt, black long boots"},
+      {category:"現代時尚", type:"accessory", tags:["高級","法式"], text:"小型手拿包、珍珠項鍊、低跟鞋", en:"small clutch bag, pearl necklace, low heels"},
+      {category:"現代時尚", type:"background", tags:["城市","夜景","霓虹"], text:"夜晚城市街景，地面反射燈光，整體帶有電影感", en:"night city street, reflective ground lights, cinematic mood"},
+      {category:"現代時尚", type:"background", tags:["雜誌","攝影棚"], text:"極簡時尚攝影棚，背景乾淨，聚焦人物服裝與氣場", en:"minimal fashion studio, clean background focusing on outfit and aura"},
+      {category:"現代時尚", type:"background", tags:["天台","黃昏"], text:"屋頂天台與城市天際線，黃昏天空層次分明", en:"rooftop with city skyline, layered sunset sky"},
+      {category:"現代時尚", type:"style", tags:["時尚","雜誌"], text:"高級時尚雜誌封面風，構圖精準，人物氣場鮮明", en:"luxury fashion magazine cover style, precise composition, strong character aura"},
+      {category:"現代時尚", type:"pose", tags:["封面","自信"], text:"時尚封面式正面構圖，自信表情，姿態俐落", en:"front-facing fashion cover composition, confident expression, sharp posture"},
+      {category:"現代時尚", type:"mood", tags:["高對比","大片"], text:"高對比時尚大片光影，精緻銳利，畫面張力強", en:"high-contrast fashion editorial lighting, refined sharpness, strong visual tension"},
+
+      {category:"幻想特殊", type:"outfit", tags:["哥德","黑色","暗黑"], text:"黑色哥德風洋裝搭配暗紅細節與層次蕾絲，神秘冷豔", en:"black gothic dress with dark red details and layered lace, mysterious and coldly elegant"},
+      {category:"幻想特殊", type:"outfit", tags:["洛麗塔","粉色","甜美"], text:"櫻粉色洛麗塔蓬裙搭配荷葉邊襯衫與緞帶裝飾，華麗甜美", en:"cherry-pink lolita puff skirt with ruffled blouse and ribbon details, ornate and sweet"},
+      {category:"幻想特殊", type:"outfit", tags:["賽博龐克","未來","科技"], text:"銀色未來感短外套搭配發光線條短裙與透明靴子，科技感鮮明", en:"silver futuristic cropped jacket with glowing-line mini skirt and transparent boots, strong techwear mood"},
+      {category:"幻想特殊", type:"outfit", tags:["精靈","白色","童話"], text:"白色長裙搭配薄紗披肩與自然流動線條，帶有森林精靈氣息", en:"white long dress with sheer shawl and flowing natural lines, forest elf aura"},
+      {category:"幻想特殊", type:"outfit", tags:["魔法少女","星星","夢幻"], text:"粉紫魔法少女短裙搭配星形飾品與發光披肩，夢幻華麗", en:"pink-purple magical girl mini dress with star accessories and glowing cape, dreamy and ornate"},
+      {category:"幻想特殊", type:"accessory", tags:["魔法","翅膀"], text:"發光耳飾、魔法權杖、透明翅膀裝飾", en:"glowing earrings, magic wand, transparent wing ornaments"},
+      {category:"幻想特殊", type:"accessory", tags:["哥德","蕾絲"], text:"蕾絲頸圈、黑色手套、厚底鞋", en:"lace choker, black gloves, platform shoes"},
+      {category:"幻想特殊", type:"background", tags:["森林","奇幻"], text:"森林深處與薄霧光束，空氣中有發光粒子，氛圍夢幻", en:"deep forest with misty light beams and glowing particles, dreamy fantasy mood"},
+      {category:"幻想特殊", type:"background", tags:["未來","科技","藍紫"], text:"未來感金屬攝影棚，藍紫燈光與高科技背景元素", en:"futuristic metallic studio with blue-purple lighting and high-tech background elements"},
+      {category:"幻想特殊", type:"background", tags:["童話","宮殿"], text:"夢幻雲端宮殿，柔白雲層與金色光線交錯", en:"dreamy palace above clouds, soft white cloud layers and golden light"},
+      {category:"幻想特殊", type:"style", tags:["奇幻","童話"], text:"夢幻童話風，高細節，柔焦發光粒子，氛圍浪漫", en:"dreamy fairy-tale style, high detail, soft-focus glowing particles, romantic atmosphere"},
+      {category:"幻想特殊", type:"style", tags:["賽博","插畫"], text:"賽博龐克插畫風，霓虹光影與強烈科技感", en:"cyberpunk illustration style, neon lighting and strong technological atmosphere"},
+      {category:"幻想特殊", type:"pose", tags:["回眸","夢幻"], text:"回眸姿勢，背景柔焦，人物清晰突出", en:"looking-back pose, soft-focus background, clear character emphasis"},
+      {category:"幻想特殊", type:"mood", tags:["夢幻","發光"], text:"夢幻逆光，邊緣光明顯，空氣中有細小光點", en:"dreamy backlight, visible rim light, tiny glowing particles in the air"}
+    ];
+
+    let currentCategory = "全部";
+    let currentType = "all";
+    let currentResults = [];
+    let lastMode = "待產生";
+
+    let selectedItems = {
+      outfit:null,
+      accessory:null,
+      background:null,
+      style:null,
+      pose:null,
+      mood:null
+    };
+
+    let lockedOutfit = null;
+    let zhPrompt = "";
+    let enPrompt = "";
+    let favorites = [];
+
+    function renderCategoryTabs(){
+      const box = document.getElementById("categoryTabs");
+      box.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (cat === currentCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          currentCategory = cat;
+          renderCategoryTabs();
+          searchLibrary();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderTypeTabs(){
+      const box = document.getElementById("typeTabs");
+      box.innerHTML = "";
+      typeFilters.forEach(t => {
+        const btn = document.createElement("button");
+        btn.className = "type-tab" + (t.value === currentType ? " active" : "");
+        btn.textContent = t.label;
+        btn.onclick = () => {
+          currentType = t.value;
+          renderTypeTabs();
+          searchLibrary();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function normalize(text){
+      return (text || "").toLowerCase().trim();
+    }
+
+    function getKeywords(){
+      const raw = document.getElementById("keyword").value.trim();
+      if(!raw) return [];
+      return raw.split(/\s+/).filter(Boolean).map(k => normalize(k));
+    }
+
+    function itemMatch(item, keywords){
+      if(!keywords.length) return true;
+      const hay = normalize(item.category + " " + item.type + " " + item.text + " " + item.en + " " + item.tags.join(" "));
+      return keywords.every(k => hay.includes(k));
+    }
+
+    function filterBase(items){
+      let result = items;
+      if(currentCategory !== "全部"){
+        result = result.filter(item => item.category === currentCategory);
+      }
+      if(currentType !== "all"){
+        result = result.filter(item => item.type === currentType);
+      }
+      return result;
+    }
+
+    function searchLibrary(){
+      const keywords = getKeywords();
+      currentResults = filterBase(library).filter(item => itemMatch(item, keywords));
+      lastMode = "搜尋模式";
+      updateStatus();
+      renderResults();
+    }
+
+    function updateStatus(){
+      const kw = document.getElementById("keyword").value.trim();
+      const typeName = typeFilters.find(t => t.value === currentType)?.label || "全部";
+      document.getElementById("showCategory").innerText = currentCategory;
+      document.getElementById("showType").innerText = typeName;
+      document.getElementById("showKeyword").innerText = kw || "未輸入";
+      document.getElementById("showCount").innerText = currentResults.length + " 筆";
+      document.getElementById("showMode").innerText = lastMode;
+    }
+
+    function renderResults(){
+      const groups = {
+        outfit: currentResults.filter(x => x.type === "outfit"),
+        accessory: currentResults.filter(x => x.type === "accessory"),
+        background: currentResults.filter(x => x.type === "background"),
+        style: currentResults.filter(x => x.type === "style"),
+        pose: currentResults.filter(x => x.type === "pose"),
+        mood: currentResults.filter(x => x.type === "mood")
+      };
+
+      renderChipGroup("outfitResults", groups.outfit, "outfit");
+      renderChipGroup("accessoryResults", groups.accessory, "accessory");
+      renderChipGroup("backgroundResults", groups.background, "background");
+      renderChipGroup("styleResults", groups.style, "style");
+      renderChipGroup("poseResults", groups.pose, "pose");
+      renderChipGroup("moodResults", groups.mood, "mood");
+    }
+
+    function renderChipGroup(id, items, type){
+      const box = document.getElementById(id);
+      box.innerHTML = "";
+
+      if(!items.length){
+        box.innerHTML = `<span class="chip">無匹配結果</span>`;
+        return;
+      }
+
+      items.slice(0, 12).forEach(item => {
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        if(lockedOutfit && type === "outfit" && lockedOutfit.text === item.text){
+          chip.classList.add("locked");
+        }
+        chip.textContent = item.text;
+        chip.onclick = () => {
+          selectedItems[type] = item;
+          if(type === "outfit"){
+            lockedOutfit = item;
+            document.getElementById("lockOutfit").checked = true;
+            updateLockedOutfitText();
+          }
+          generatePrompt();
+        };
+        box.appendChild(chip);
+      });
+    }
+
+    function pick(arr){
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function poolByType(type, mode){
+      let pool = library.filter(x => x.type === type);
+
+      if(mode === "search"){
+        const searchPool = currentResults.filter(x => x.type === type);
+        if(searchPool.length) return searchPool;
+      }
+
+      if(mode === "category" || mode === "search"){
+        if(currentCategory !== "全部"){
+          const catPool = pool.filter(x => x.category === currentCategory);
+          if(catPool.length) return catPool;
+        }
+      }
+
+      return pool;
+    }
+
+    function chooseItem(type, mode){
+      if(type === "outfit" && document.getElementById("lockOutfit").checked && lockedOutfit){
+        return lockedOutfit;
+      }
+
+      if(selectedItems[type] && mode === "search"){
+        return selectedItems[type];
+      }
+
+      return pick(poolByType(type, mode));
+    }
+
+    function generatePrompt(){
+      if(!currentResults.length){
+        searchLibrary();
+      }
+
+      const mode = document.getElementById("generateMode").value;
+      selectedItems.outfit = chooseItem("outfit", mode);
+      selectedItems.accessory = chooseItem("accessory", mode);
+      selectedItems.background = chooseItem("background", mode);
+      selectedItems.style = chooseItem("style", mode);
+      selectedItems.pose = chooseItem("pose", mode);
+      selectedItems.mood = chooseItem("mood", mode);
+
+      if(document.getElementById("lockOutfit").checked){
+        lockedOutfit = selectedItems.outfit;
+      } else {
+        lockedOutfit = null;
+      }
+
+      updateLockedOutfitText();
+
+      const characterType = document.getElementById("characterType").value.trim();
+      const appearance = document.getElementById("appearance").value.trim();
+      const hair = document.getElementById("hair").value.trim();
+      const extra = document.getElementById("extra").value.trim();
+
+      zhPrompt =
+        "【正向提示詞】\n" +
+        characterType + "，" +
+        appearance + "，" +
+        hair + "，" +
+        selectedItems.outfit.text + "，" +
+        "搭配" + selectedItems.accessory.text + "，" +
+        selectedItems.background.text + "，" +
+        selectedItems.style.text + "，" +
+        selectedItems.pose.text + "，" +
+        selectedItems.mood.text + "，" +
+        "高品質，精緻細節，服裝材質清楚，角色比例自然，畫面乾淨，構圖完整，細膩光影";
+
+      if(extra) zhPrompt += "，" + extra;
+
+      zhPrompt +=
+        "\n\n【負向提示詞】\n" +
+        "低畫質，模糊，臉部崩壞，眼睛錯位，手指錯誤，多手指，缺手指，肢體扭曲，比例錯誤，服裝破損，不自然姿勢，背景雜亂，文字，浮水印，logo，過度曝光，過度銳化，重複人物，多餘肢體";
+
+      enPrompt =
+        "【Positive Prompt】\n" +
+        characterType + ", " +
+        appearance + ", " +
+        hair + ", " +
+        selectedItems.outfit.en + ", " +
+        "with " + selectedItems.accessory.en + ", " +
+        selectedItems.background.en + ", " +
+        selectedItems.style.en + ", " +
+        selectedItems.pose.en + ", " +
+        selectedItems.mood.en + ", " +
+        "high quality, highly detailed, clear clothing materials, natural body proportions, clean composition, complete framing, delicate lighting";
+
+      if(extra) enPrompt += ", " + extra;
+
+      enPrompt +=
+        "\n\n【Negative Prompt】\n" +
+        "low quality, blurry, bad face, distorted eyes, bad hands, extra fingers, missing fingers, twisted limbs, wrong proportions, broken clothes, unnatural pose, messy background, text, watermark, logo, overexposed, oversharpened, duplicate character, extra limbs";
+
+      document.getElementById("zhBox").innerHTML = "<h3>中文提示詞</h3>" + escapeHtml(zhPrompt);
+      document.getElementById("enBox").innerHTML = "<h3>English Prompt</h3>" + escapeHtml(enPrompt);
+
+      lastMode = mode === "search" ? "依搜尋結果生成" : mode === "category" ? "依目前分類隨機" : "全詞庫隨機";
+      currentResults = [
+        selectedItems.outfit,
+        selectedItems.accessory,
+        selectedItems.background,
+        selectedItems.style,
+        selectedItems.pose,
+        selectedItems.mood
+      ];
+      updateStatus();
+      renderResults();
+    }
+
+    function randomPrompt(){
+      document.getElementById("generateMode").value = currentCategory === "全部" ? "all" : "category";
+      generatePrompt();
+    }
+
+    function updateLockedOutfitText(){
+      const text = document.getElementById("lockedOutfitText");
+      if(document.getElementById("lockOutfit").checked && lockedOutfit){
+        text.innerText = "已鎖定服裝：" + lockedOutfit.text;
+      } else {
+        text.innerText = "目前未鎖定服裝。";
+      }
+    }
+
+    function copyPrompt(){
+      const all = zhPrompt + "\n\n------------------------------\n\n" + enPrompt;
+      if(!zhPrompt && !enPrompt) return alert("請先生成提示詞");
+      navigator.clipboard.writeText(all).then(() => alert("已複製完整提示詞"));
+    }
+
+    function copyZh(){
+      if(!zhPrompt) return alert("請先生成提示詞");
+      navigator.clipboard.writeText(zhPrompt).then(() => alert("已複製中文提示詞"));
+    }
+
+    function copyEn(){
+      if(!enPrompt) return alert("請先生成提示詞");
+      navigator.clipboard.writeText(enPrompt).then(() => alert("已複製英文提示詞"));
+    }
+
+    function favoritePrompt(){
+      if(!zhPrompt && !enPrompt) return alert("請先生成提示詞");
+      favorites.unshift({
+        time:new Date().toLocaleString(),
+        zh:zhPrompt,
+        en:enPrompt
+      });
+      renderFavorites();
+      alert("已收藏提示詞");
+    }
+
+    function renderFavorites(){
+      const box = document.getElementById("favoriteList");
+      box.innerHTML = "";
+
+      if(!favorites.length){
+        box.innerHTML = `<div class="favorite-item"><div class="fav-title">尚無收藏</div><div class="fav-text">生成提示詞後可以按「收藏」。</div></div>`;
+        return;
+      }
+
+      favorites.forEach((fav, index) => {
+        const item = document.createElement("div");
+        item.className = "favorite-item";
+        item.innerHTML = `
+          <div class="fav-title">收藏 ${index + 1}｜${fav.time}</div>
+          <div class="fav-text">${escapeHtml(fav.zh.slice(0, 180))}...</div>
+          <div class="actions">
+            <button class="btn-soft" onclick="restoreFavorite(${index})">載入</button>
+            <button class="btn-soft" onclick="deleteFavorite(${index})">刪除</button>
+          </div>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    function restoreFavorite(index){
+      const fav = favorites[index];
+      zhPrompt = fav.zh;
+      enPrompt = fav.en;
+      document.getElementById("zhBox").innerHTML = "<h3>中文提示詞</h3>" + escapeHtml(zhPrompt);
+      document.getElementById("enBox").innerHTML = "<h3>English Prompt</h3>" + escapeHtml(enPrompt);
+    }
+
+    function deleteFavorite(index){
+      favorites.splice(index,1);
+      renderFavorites();
+    }
+
+    function clearFavorites(){
+      favorites = [];
+      renderFavorites();
+    }
+
+    function exportTxt(){
+      if(!zhPrompt && !enPrompt) return alert("請先生成提示詞");
+      downloadText("LALA服裝娃娃屋_提示詞.txt", zhPrompt + "\n\n------------------------------\n\n" + enPrompt);
+    }
+
+    function exportFavorites(){
+      if(!favorites.length) return alert("目前沒有收藏");
+      const text = favorites.map((fav, i) => {
+        return "收藏 " + (i + 1) + "｜" + fav.time + "\n\n" + fav.zh + "\n\n" + fav.en;
+      }).join("\n\n==============================\n\n");
+      downloadText("LALA服裝娃娃屋_收藏提示詞.txt", text);
+    }
+
+    function downloadText(filename, text){
+      const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetSearch(){
+      document.getElementById("keyword").value = "";
+      document.getElementById("extra").value = "";
+      document.getElementById("lockOutfit").checked = false;
+      lockedOutfit = null;
+      selectedItems = {outfit:null,accessory:null,background:null,style:null,pose:null,mood:null};
+      currentCategory = "全部";
+      currentType = "all";
+      currentResults = [];
+      lastMode = "待產生";
+      zhPrompt = "";
+      enPrompt = "";
+      renderCategoryTabs();
+      renderTypeTabs();
+      updateStatus();
+      renderResults();
+      updateLockedOutfitText();
+      document.getElementById("zhBox").innerHTML = "<h3>中文提示詞</h3>請先搜尋詞庫，或直接按「快速隨機」。";
+      document.getElementById("enBox").innerHTML = "<h3>English Prompt</h3>Search the local library first, or click Quick Random.";
+    }
+
+    function openSearch(type){
+      const kw = document.getElementById("keyword").value.trim();
+      const cat = currentCategory === "全部" ? "" : currentCategory;
+      const extra = document.getElementById("extra").value.trim();
+      const locked = lockedOutfit ? lockedOutfit.text : "";
+      const query = [kw, cat, extra, locked, "服裝 穿搭 角色設計 aesthetic"].filter(Boolean).join(" ");
+
+      let url = "";
+      if(type === "google"){
+        url = "https://www.google.com/search?q=" + encodeURIComponent(query);
+      } else if(type === "images"){
+        url = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(query);
+      } else if(type === "pinterest"){
+        url = "https://www.pinterest.com/search/pins/?q=" + encodeURIComponent(query);
+      }
+      window.open(url, "_blank");
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    document.getElementById("keyword").addEventListener("keydown", e => {
+      if(e.key === "Enter") searchLibrary();
+    });
+
+    document.getElementById("lockOutfit").addEventListener("change", () => {
+      if(document.getElementById("lockOutfit").checked && selectedItems.outfit){
+        lockedOutfit = selectedItems.outfit;
+      }
+      if(!document.getElementById("lockOutfit").checked){
+        lockedOutfit = null;
+      }
+      updateLockedOutfitText();
+      renderResults();
+    });
+
+    ["characterType","appearance","hair","extra"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        if(zhPrompt || enPrompt) generatePrompt();
+      });
+    });
+
+    renderCategoryTabs();
+    renderTypeTabs();
+    updateStatus();
+    renderResults();
+    renderFavorites();
+    updateLockedOutfitText();
+  </script>
+</body>
+</html>
